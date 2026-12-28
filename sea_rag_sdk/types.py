@@ -108,6 +108,7 @@ class Chunk:
     vector_similarity: float = 0.0
     term_similarity: float = 0.0
     available: bool = False
+    document_metadata: dict[str, Any] | None = None
 
     def __post_init__(self) -> None:
         for name in ("important_keywords", "questions", "tag_keywords"):
@@ -292,6 +293,7 @@ def document_list_from_dict(value: Mapping[str, Any] | None) -> DocumentList:
 
 def chunk_from_dict(value: Mapping[str, Any] | None) -> Chunk:
     raw = value or {}
+    metadata = raw.get("document_metadata")
     return Chunk(
         id=_text(raw.get("id")),
         content=_text(raw.get("content")),
@@ -306,6 +308,7 @@ def chunk_from_dict(value: Mapping[str, Any] | None) -> Chunk:
         vector_similarity=_number(raw.get("vector_similarity")),
         term_similarity=_number(raw.get("term_similarity")),
         available=bool(raw.get("available", False)),
+        document_metadata=dict(metadata) if isinstance(metadata, Mapping) else None,
     )
 
 

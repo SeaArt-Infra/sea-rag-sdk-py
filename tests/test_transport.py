@@ -133,6 +133,25 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(req.get_header("X-project-id"), "project_1")
         self.assertEqual(json.loads(req.data)["project_id"], "project_1")
 
+    def test_retrieval_document_metadata(self) -> None:
+        client = rag.Client(rag.ClientOptions(endpoint="https://gateway.example"))
+        metadata = {"author": "Jane Doe", "year": 2024, "tags": ["travel"], "active": True}
+        response = {"code": 0, "data": {"chunks": [
+            {"id": "a", "document_metadata": metadata},
+            {"id": "b"},
+        ]}}
+        payload = {"question": "hello", "include_metadata": True, "metadata_fields": list(metadata)}
+        with patch(
+            "sea_rag_sdk.transport.request.urlopen",
+            return_value=_Response(json.dumps(response).encode()),
+        ) as urlopen:
+            result = client.retrieval.search(payload)
+
+        self.assertEqual(json.loads(urlopen.call_args.args[0].data), payload)
+        first, second = result.data.chunks
+        self.assertEqual(first.document_metadata, metadata)
+        self.assertIsNone(second.document_metadata)
+
     def test_nonzero_rag_code_raises_api_error(self) -> None:
         client = rag.Client(rag.ClientOptions(endpoint="https://gateway.example"))
         with patch(

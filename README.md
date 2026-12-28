@@ -117,6 +117,8 @@ result = client.retrieval.search(
 )
 ```
 
+On servers that support document metadata, set `"include_metadata": True` and optionally `"metadata_fields": ["author", "url"]` in the retrieval body. Read the returned fields from `result.data.chunks[i].document_metadata`; it is `None` when the server omits metadata.
+
 Use `client.chunks.list()`, `get()`, `create()`, `update()`, and `delete()` for curated chunks. Dataset, document, and chunk IDs are escaped by the SDK.
 
 ## Chat Completion And Streaming
